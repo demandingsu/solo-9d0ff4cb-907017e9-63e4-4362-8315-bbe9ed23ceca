@@ -1,0 +1,723 @@
+等待服务启动 http://127.0.0.1:8011/health ...
+{"status":"ok"}
+================ /docs 中注册的稿酬接口 ================
+  GET,POST /royalty/orders
+  GET /royalty/orders/{order_no}
+  POST /royalty/orders/{order_no}/approve
+  GET /royalty/payments
+  POST /royalty/preview
+
+================ 场景 1：跨刊共用段 → 最早签发归属 → 只付一次 ================
+稿号 M1=1 M2=2（脚注随签发快照保留，但稿酬只取正文段）
+签发 KH-ROY-2026-01（甲期，最早）HTTP 200
+  签发状态: issued 刊号: KH-ROY-2026-01 正文段数: 2
+issue B HTTP 200
+--- 核算预览（批内顺序 A,B；共享段应归属 A）---
+{
+  "issue_nos": [
+    "KH-ROY-2026-01",
+    "KH-ROY-2026-02"
+  ],
+  "segments": [
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "contained_in": [
+        "KH-ROY-2026-01",
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 2
+    },
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "contained_in": [
+        "KH-ROY-2026-01"
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "manuscript_id": 2,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-02",
+      "contained_in": [
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [],
+  "payable_count": 3,
+  "paid_count": 0
+}
+--- 开待付单 RO1：M1-1=500 分，M1-2=300 分，M2-1=400 分 ---
+create RO1 HTTP 201
+{
+  "order_no": "ROY-000001",
+  "idempotency_key": null,
+  "status": "pending",
+  "issue_nos": [
+    "KH-ROY-2026-01",
+    "KH-ROY-2026-02"
+  ],
+  "lines": [
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "unit_price_fen": 500,
+      "amount_fen": 500,
+      "contained_in": [
+        "KH-ROY-2026-01",
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 2
+    },
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "unit_price_fen": 300,
+      "amount_fen": 300,
+      "contained_in": [
+        "KH-ROY-2026-01"
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "manuscript_id": 2,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-02",
+      "unit_price_fen": 400,
+      "amount_fen": 400,
+      "contained_in": [
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [],
+  "conflicts": [],
+  "total_fen": 1200,
+  "receipt": null,
+  "created_at": "2026-12-05T19:40:43.780539",
+  "approved_at": null,
+  "rejected_at": null
+}
+--- 开单后台账应为空（只核算，未报支）---
+[]
+--- 出纳凭单号整批核准 ROY-000001 ---
+approve RO1 HTTP 200
+{
+  "order_no": "ROY-000001",
+  "idempotency_key": null,
+  "status": "approved",
+  "issue_nos": [
+    "KH-ROY-2026-01",
+    "KH-ROY-2026-02"
+  ],
+  "lines": [
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "unit_price_fen": 500,
+      "amount_fen": 500,
+      "contained_in": [
+        "KH-ROY-2026-01",
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 2
+    },
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "unit_price_fen": 300,
+      "amount_fen": 300,
+      "contained_in": [
+        "KH-ROY-2026-01"
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "manuscript_id": 2,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-02",
+      "unit_price_fen": 400,
+      "amount_fen": 400,
+      "contained_in": [
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [],
+  "conflicts": [],
+  "total_fen": 1200,
+  "receipt": {
+    "order_no": "ROY-000001",
+    "status": "approved",
+    "approved_at": "2026-12-05T19:40:43.915872Z",
+    "total_fen": 1200,
+    "payment_count": 3,
+    "lines": [
+      {
+        "manuscript_id": 1,
+        "paragraph_seq": 1,
+        "attributed_issue_no": "KH-ROY-2026-01",
+        "unit_price_fen": 500,
+        "amount_fen": 500,
+        "contained_in": [
+          "KH-ROY-2026-01",
+          "KH-ROY-2026-02"
+        ],
+        "occurrence_count": 2
+      },
+      {
+        "manuscript_id": 1,
+        "paragraph_seq": 2,
+        "attributed_issue_no": "KH-ROY-2026-01",
+        "unit_price_fen": 300,
+        "amount_fen": 300,
+        "contained_in": [
+          "KH-ROY-2026-01"
+        ],
+        "occurrence_count": 1
+      },
+      {
+        "manuscript_id": 2,
+        "paragraph_seq": 1,
+        "attributed_issue_no": "KH-ROY-2026-02",
+        "unit_price_fen": 400,
+        "amount_fen": 400,
+        "contained_in": [
+          "KH-ROY-2026-02"
+        ],
+        "occurrence_count": 1
+      }
+    ]
+  },
+  "created_at": "2026-12-05T19:40:43.780539",
+  "approved_at": "2026-12-05T19:40:43.915872",
+  "rejected_at": null
+}
+--- 同批再次核算：3 段全部进入 already_paid 并附原单号 ROY-000001 ---
+{
+  "issue_nos": [
+    "KH-ROY-2026-02",
+    "KH-ROY-2026-01"
+  ],
+  "segments": [],
+  "already_paid": [
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "original_order_no": "ROY-000001"
+    },
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "original_order_no": "ROY-000001"
+    },
+    {
+      "manuscript_id": 2,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-02",
+      "original_order_no": "ROY-000001"
+    }
+  ],
+  "payable_count": 0,
+  "paid_count": 3
+}
+
+================ 场景 2：冲突整单退回 + 重开扣除 ================
+issue C HTTP 200
+issue D HTTP 200
+--- RO2：批次[丙期]，C=600 D=200 ---
+create RO2 HTTP 201
+RO2=ROY-000002（待付）
+--- RO3：批次[丙期,丁期]，C=700 D=100 E=900（与 RO2 重叠 C/D，先都开单）---
+create RO3 HTTP 201
+RO3=ROY-000003（待付）
+--- 先核准 RO2（C/D 入账，成为冲突原单）---
+approve RO2 HTTP 200
+RO2 核准: approved 合计 800 分
+--- 再核准 RO3：C/D 已被 RO2 核准 → 整单 409 退回，列出冲突段和原单号 ---
+approve RO3 HTTP 409（预期 409）
+{
+  "detail": {
+    "message": "待付单含已被其他单核准的段落，整单退回；请重开待付单（这些段将自动扣除）",
+    "order_no": "ROY-000003",
+    "status": "rejected",
+    "conflicts": [
+      {
+        "manuscript_id": 3,
+        "paragraph_seq": 1,
+        "original_order_no": "ROY-000002"
+      },
+      {
+        "manuscript_id": 3,
+        "paragraph_seq": 2,
+        "original_order_no": "ROY-000002"
+      }
+    ]
+  }
+}
+--- 按单号查 RO3：状态 rejected，冲突留档 ---
+{
+  "order_no": "ROY-000003",
+  "idempotency_key": null,
+  "status": "rejected",
+  "issue_nos": [
+    "KH-ROY-2026-03",
+    "KH-ROY-2026-04"
+  ],
+  "lines": [
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-03",
+      "unit_price_fen": 700,
+      "amount_fen": 700,
+      "contained_in": [
+        "KH-ROY-2026-03",
+        "KH-ROY-2026-04"
+      ],
+      "occurrence_count": 2
+    },
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-03",
+      "unit_price_fen": 100,
+      "amount_fen": 100,
+      "contained_in": [
+        "KH-ROY-2026-03"
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "manuscript_id": 4,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-04",
+      "unit_price_fen": 900,
+      "amount_fen": 900,
+      "contained_in": [
+        "KH-ROY-2026-04"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [],
+  "conflicts": [
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 1,
+      "original_order_no": "ROY-000002"
+    },
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 2,
+      "original_order_no": "ROY-000002"
+    }
+  ],
+  "total_fen": 1700,
+  "receipt": null,
+  "created_at": "2026-12-05T19:40:44.330236",
+  "approved_at": null,
+  "rejected_at": "2026-12-05T19:40:44.468068"
+}
+--- 重开 RO4：同批核算后 C/D 已报支被扣除，只需为 E=900 开单并核准 ---
+{
+  "issue_nos": [
+    "KH-ROY-2026-03",
+    "KH-ROY-2026-04"
+  ],
+  "segments": [
+    {
+      "manuscript_id": 4,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-04",
+      "contained_in": [
+        "KH-ROY-2026-04"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-03",
+      "original_order_no": "ROY-000002"
+    },
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-03",
+      "original_order_no": "ROY-000002"
+    }
+  ],
+  "payable_count": 1,
+  "paid_count": 2
+}
+create RO4 HTTP 201
+{
+  "order_no": "ROY-000004",
+  "idempotency_key": null,
+  "status": "pending",
+  "issue_nos": [
+    "KH-ROY-2026-03",
+    "KH-ROY-2026-04"
+  ],
+  "lines": [
+    {
+      "manuscript_id": 4,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-04",
+      "unit_price_fen": 900,
+      "amount_fen": 900,
+      "contained_in": [
+        "KH-ROY-2026-04"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-03",
+      "original_order_no": "ROY-000002"
+    },
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-03",
+      "original_order_no": "ROY-000002"
+    }
+  ],
+  "conflicts": [],
+  "total_fen": 900,
+  "receipt": null,
+  "created_at": "2026-12-05T19:40:44.597874",
+  "approved_at": null,
+  "rejected_at": null
+}
+approve RO4 HTTP 200
+RO4 核准: approved 合计 900 分；行: [(4, 1)]
+
+================ 场景 3：并发核准（两单重叠 X/Y，同时提交）================
+issue E HTTP 200
+issue F HTTP 200
+create RO5 HTTP 201
+create RO6 HTTP 201
+并发核准 ROY-000005 与 ROY-000006 ...
+结果：ROY-000005 HTTP 200 ；ROY-000006 HTTP 409 （必须一个 200、一个 409）
+--- ROY-000005 响应 ---
+{
+  "order_no": "ROY-000005",
+  "idempotency_key": null,
+  "status": "approved",
+  "issue_nos": [
+    "KH-ROY-2026-05"
+  ],
+  "lines": [
+    {
+      "manuscript_id": 5,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-05",
+      "unit_price_fen": 100,
+      "amount_fen": 100,
+      "contained_in": [
+        "KH-ROY-2026-05"
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "manuscript_id": 5,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-05",
+      "unit_price_fen": 200,
+      "amount_fen": 200,
+      "contained_in": [
+        "KH-ROY-2026-05"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [],
+  "conflicts": [],
+  "total_fen": 300,
+  "receipt": {
+    "order_no": "ROY-000005",
+    "status": "approved",
+    "approved_at": "2026-12-05T19:40:45.140358Z",
+    "total_fen": 300,
+    "payment_count": 2,
+    "lines": [
+      {
+        "manuscript_id": 5,
+        "paragraph_seq": 1,
+        "attributed_issue_no": "KH-ROY-2026-05",
+        "unit_price_fen": 100,
+        "amount_fen": 100,
+        "contained_in": [
+          "KH-ROY-2026-05"
+        ],
+        "occurrence_count": 1
+      },
+      {
+        "manuscript_id": 5,
+        "paragraph_seq": 2,
+        "attributed_issue_no": "KH-ROY-2026-05",
+        "unit_price_fen": 200,
+        "amount_fen": 200,
+        "contained_in": [
+          "KH-ROY-2026-05"
+        ],
+        "occurrence_count": 1
+      }
+    ]
+  },
+  "created_at": "2026-12-05T19:40:45.024658",
+  "approved_at": "2026-12-05T19:40:45.140358",
+  "rejected_at": null
+}
+--- ROY-000006 响应 ---
+{
+  "detail": {
+    "message": "待付单含已被其他单核准的段落，整单退回；请重开待付单（这些段将自动扣除）",
+    "order_no": "ROY-000006",
+    "status": "rejected",
+    "conflicts": [
+      {
+        "manuscript_id": 5,
+        "paragraph_seq": 1,
+        "original_order_no": "ROY-000005"
+      },
+      {
+        "manuscript_id": 5,
+        "paragraph_seq": 2,
+        "original_order_no": "ROY-000005"
+      }
+    ]
+  }
+}
+--- 台账核对：每个段键恰好一条报支 ---
+[
+  {
+    "id": 1,
+    "order_no": "ROY-000001",
+    "manuscript_id": 1,
+    "paragraph_seq": 1,
+    "attributed_issue_no": "KH-ROY-2026-01",
+    "unit_price_fen": 500,
+    "amount_fen": 500,
+    "approved_at": "2026-12-05T19:40:43.915872"
+  },
+  {
+    "id": 2,
+    "order_no": "ROY-000001",
+    "manuscript_id": 1,
+    "paragraph_seq": 2,
+    "attributed_issue_no": "KH-ROY-2026-01",
+    "unit_price_fen": 300,
+    "amount_fen": 300,
+    "approved_at": "2026-12-05T19:40:43.915872"
+  },
+  {
+    "id": 3,
+    "order_no": "ROY-000001",
+    "manuscript_id": 2,
+    "paragraph_seq": 1,
+    "attributed_issue_no": "KH-ROY-2026-02",
+    "unit_price_fen": 400,
+    "amount_fen": 400,
+    "approved_at": "2026-12-05T19:40:43.915872"
+  },
+  {
+    "id": 4,
+    "order_no": "ROY-000002",
+    "manuscript_id": 3,
+    "paragraph_seq": 1,
+    "attributed_issue_no": "KH-ROY-2026-03",
+    "unit_price_fen": 600,
+    "amount_fen": 600,
+    "approved_at": "2026-12-05T19:40:44.386114"
+  },
+  {
+    "id": 5,
+    "order_no": "ROY-000002",
+    "manuscript_id": 3,
+    "paragraph_seq": 2,
+    "attributed_issue_no": "KH-ROY-2026-03",
+    "unit_price_fen": 200,
+    "amount_fen": 200,
+    "approved_at": "2026-12-05T19:40:44.386114"
+  },
+  {
+    "id": 6,
+    "order_no": "ROY-000004",
+    "manuscript_id": 4,
+    "paragraph_seq": 1,
+    "attributed_issue_no": "KH-ROY-2026-04",
+    "unit_price_fen": 900,
+    "amount_fen": 900,
+    "approved_at": "2026-12-05T19:40:44.690698"
+  },
+  {
+    "id": 7,
+    "order_no": "ROY-000005",
+    "manuscript_id": 5,
+    "paragraph_seq": 1,
+    "attributed_issue_no": "KH-ROY-2026-05",
+    "unit_price_fen": 100,
+    "amount_fen": 100,
+    "approved_at": "2026-12-05T19:40:45.140358"
+  },
+  {
+    "id": 8,
+    "order_no": "ROY-000005",
+    "manuscript_id": 5,
+    "paragraph_seq": 2,
+    "attributed_issue_no": "KH-ROY-2026-05",
+    "unit_price_fen": 200,
+    "amount_fen": 200,
+    "approved_at": "2026-12-05T19:40:45.140358"
+  }
+]
+✅ 并发核准不变量通过：一成一败；冲突段原单号 = 赢家 ROY-000005 ；X/Y 各只报支一次；输家整单未入账
+
+================ 场景 4：重传返回原回执 + 按单号查当时明细 ================
+--- 对已核准的 ROY-000001 再次提交核准（模拟出纳重复点击/超时重传）---
+re-approve RO1 HTTP 200
+首次：status=approved order_no=ROY-000001 approved_at=2026-12-05T19:40:43.915872 total=1200
+重传：status=approved order_no=ROY-000001 approved_at=2026-12-05T19:40:43.915872 total=1200
+✅ 已核准单再次提交返回同一原回执（receipt 与核准时间原样），未重复记账
+--- 开单请求带 idempotency_key 重传两次（网络重试）→ 同一单号 ---
+issue G HTTP 200
+create #1 HTTP 201
+create #2 (重传) HTTP 201
+两次开单单号：ROY-000007 / ROY-000007
+✅ 幂等键重传返回同一待付单 ROY-000007
+--- 按单号查 ROY-000001 当时明细（行、归属刊号、金额、回执）---
+{
+  "order_no": "ROY-000001",
+  "idempotency_key": null,
+  "status": "approved",
+  "issue_nos": [
+    "KH-ROY-2026-01",
+    "KH-ROY-2026-02"
+  ],
+  "lines": [
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "unit_price_fen": 500,
+      "amount_fen": 500,
+      "contained_in": [
+        "KH-ROY-2026-01",
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 2
+    },
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 2,
+      "attributed_issue_no": "KH-ROY-2026-01",
+      "unit_price_fen": 300,
+      "amount_fen": 300,
+      "contained_in": [
+        "KH-ROY-2026-01"
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "manuscript_id": 2,
+      "paragraph_seq": 1,
+      "attributed_issue_no": "KH-ROY-2026-02",
+      "unit_price_fen": 400,
+      "amount_fen": 400,
+      "contained_in": [
+        "KH-ROY-2026-02"
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "already_paid": [],
+  "conflicts": [],
+  "total_fen": 1200,
+  "receipt": {
+    "order_no": "ROY-000001",
+    "status": "approved",
+    "approved_at": "2026-12-05T19:40:43.915872Z",
+    "total_fen": 1200,
+    "payment_count": 3,
+    "lines": [
+      {
+        "manuscript_id": 1,
+        "paragraph_seq": 1,
+        "attributed_issue_no": "KH-ROY-2026-01",
+        "unit_price_fen": 500,
+        "amount_fen": 500,
+        "contained_in": [
+          "KH-ROY-2026-01",
+          "KH-ROY-2026-02"
+        ],
+        "occurrence_count": 2
+      },
+      {
+        "manuscript_id": 1,
+        "paragraph_seq": 2,
+        "attributed_issue_no": "KH-ROY-2026-01",
+        "unit_price_fen": 300,
+        "amount_fen": 300,
+        "contained_in": [
+          "KH-ROY-2026-01"
+        ],
+        "occurrence_count": 1
+      },
+      {
+        "manuscript_id": 2,
+        "paragraph_seq": 1,
+        "attributed_issue_no": "KH-ROY-2026-02",
+        "unit_price_fen": 400,
+        "amount_fen": 400,
+        "contained_in": [
+          "KH-ROY-2026-02"
+        ],
+        "occurrence_count": 1
+      }
+    ]
+  },
+  "created_at": "2026-12-05T19:40:43.780539",
+  "approved_at": "2026-12-05T19:40:43.915872",
+  "rejected_at": null
+}
+--- 稿酬单列表 ---
+  ROY-000007  pending  合计    666 分
+  ROY-000006  rejected 合计    620 分
+  ROY-000005  approved 合计    300 分
+  ROY-000004  approved 合计    900 分
+  ROY-000003  rejected 合计   1700 分
+  ROY-000002  approved 合计    800 分
+  ROY-000001  approved 合计   1200 分
+--- 最终报支台账（SQLite：.data/royalty-demo.db 的 royalty_payments 表）---
+royalty_payments 行数 = 8 ；去重段数 = 8
+  ROY-000001  approved   1200 分
+  ROY-000002  approved    800 分
+  ROY-000003  rejected   1700 分
+  ROY-000004  approved    900 分
+  ROY-000005  approved    300 分
+  ROY-000006  rejected    620 分
+  ROY-000007  pending     666 分
+✅ SQLite 报支记录完整且同段唯一
+
+================ 稿酬端到端实测全部通过 ================

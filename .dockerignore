@@ -1,0 +1,15 @@
+# 本地虚拟环境与随仓库归档的旧依赖目录（镜像内按 requirements.txt 全新安装）
+.venv/
+.pylibs/
+
+# 本地 SQLite 数据与测试缓存
+.data/
+.pytest_cache/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# 版本库；测试与演示脚本不进运行镜像（Dockerfile 只 COPY requirements.txt 与 app/）
+.git/
+tests/
+tools/

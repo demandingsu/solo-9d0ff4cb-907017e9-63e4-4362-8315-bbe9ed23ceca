@@ -1,0 +1,19 @@
+services:
+  kanhe:
+    build: .
+    container_name: kanhe-api
+    ports:
+      - "8000:8000"
+    environment:
+      KANHE_DB_PATH: /data/kanhe.db
+    volumes:
+      - kanhe-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  kanhe-data:

@@ -1,0 +1,812 @@
+================ 场景 A：跨稿同号 + 正常 DFS 编号 ================
+{
+  "id": 1,
+  "title": "甲稿",
+  "paragraphs": [
+    {
+      "seq": 1,
+      "text": "甲稿正文，本稿注[1]，跨稿引乙稿[#2-1]"
+    }
+  ],
+  "footnotes": [
+    {
+      "seq": 1,
+      "text": "甲注1"
+    },
+    {
+      "seq": 2,
+      "text": "甲注2（正文未直接引，由注1引出）"
+    }
+  ],
+  "revision": 1,
+  "created_at": "2026-12-05T11:16:08.429019",
+  "updated_at": "2026-12-05T11:16:08.429027"
+}
+{
+  "id": 2,
+  "title": "乙稿",
+  "paragraphs": [
+    {
+      "seq": 1,
+      "text": "乙稿正文[1]"
+    }
+  ],
+  "footnotes": [
+    {
+      "seq": 1,
+      "text": "乙注1，和甲稿注1同号但必须分得开"
+    }
+  ],
+  "revision": 1,
+  "created_at": "2026-12-05T11:16:08.461981",
+  "updated_at": "2026-12-05T11:16:08.461990"
+}
+{
+  "id": 1,
+  "title": "第一期",
+  "status": "draft",
+  "selections": [
+    {
+      "manuscript_id": 1,
+      "paragraph_seq": 1
+    },
+    {
+      "manuscript_id": 2,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": {
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 1,
+        "paragraph_seq": 1,
+        "text": "甲稿正文，本稿注[1]，跨稿引乙稿[2]"
+      },
+      {
+        "order": 2,
+        "manuscript_id": 2,
+        "paragraph_seq": 1,
+        "text": "乙稿正文[2]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 1,
+        "footnote_seq": 1,
+        "text": "甲注1"
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 2,
+        "footnote_seq": 1,
+        "text": "乙注1，和甲稿注1同号但必须分得开"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 1,
+        "footnote_seq": 1
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 2,
+        "footnote_seq": 1
+      }
+    ],
+    "sources": {
+      "1": {
+        "revision": 1,
+        "title": "甲稿"
+      },
+      "2": {
+        "revision": 1,
+        "title": "乙稿"
+      }
+    },
+    "fingerprint": "508cefe6f5d3f354bed135ab12355e75329f2fcaac0c887de0bf0867922b0bfb"
+  },
+  "last_error": null,
+  "stale": false,
+  "stale_reasons": [],
+  "issue_no": null,
+  "issued_snapshot": null,
+  "issued_at": null,
+  "created_at": "2026-12-05T11:16:08.502958",
+  "updated_at": "2026-12-05T11:16:08.506408"
+}
+================ 场景 B：循环引用（甲1↔乙1），不得死循环 ================
+{
+  "id": 3,
+  "title": "循环稿甲",
+  "paragraphs": [
+    {
+      "seq": 1,
+      "text": "循环正文[1]"
+    }
+  ],
+  "footnotes": [
+    {
+      "seq": 1,
+      "text": "环甲1，另见[#4-1]"
+    }
+  ],
+  "revision": 1,
+  "created_at": "2026-12-05T11:16:08.536968",
+  "updated_at": "2026-12-05T11:16:08.536974"
+}
+{
+  "id": 4,
+  "title": "循环稿乙",
+  "paragraphs": [
+    {
+      "seq": 1,
+      "text": "乙段[1]"
+    }
+  ],
+  "footnotes": [
+    {
+      "seq": 1,
+      "text": "环乙1，回到[#3-1]"
+    }
+  ],
+  "revision": 1,
+  "created_at": "2026-12-05T11:16:08.572181",
+  "updated_at": "2026-12-05T11:16:08.572187"
+}
+{
+  "id": 2,
+  "title": "循环试刊",
+  "status": "draft",
+  "selections": [
+    {
+      "manuscript_id": 3,
+      "paragraph_seq": 1
+    },
+    {
+      "manuscript_id": 4,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": {
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 3,
+        "paragraph_seq": 1,
+        "text": "循环正文[1]"
+      },
+      {
+        "order": 2,
+        "manuscript_id": 4,
+        "paragraph_seq": 1,
+        "text": "乙段[2]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 3,
+        "footnote_seq": 1,
+        "text": "环甲1，另见[2]"
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 4,
+        "footnote_seq": 1,
+        "text": "环乙1，回到[1]"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 3,
+        "footnote_seq": 1
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 4,
+        "footnote_seq": 1
+      }
+    ],
+    "sources": {
+      "3": {
+        "revision": 1,
+        "title": "循环稿甲"
+      },
+      "4": {
+        "revision": 1,
+        "title": "循环稿乙"
+      }
+    },
+    "fingerprint": "e9d8cbb7b762aa27a747bf45a8af2382427d627a105c9eaac2a84e03a516614b"
+  },
+  "last_error": null,
+  "stale": false,
+  "stale_reasons": [],
+  "issue_no": null,
+  "issued_snapshot": null,
+  "issued_at": null,
+  "created_at": "2026-12-05T11:16:08.609964",
+  "updated_at": "2026-12-05T11:16:08.611479"
+}
+================ 场景 C：缺注 → 引用链 → 排稿中补注 → 重排 → 签发 ================
+{
+  "id": 5,
+  "title": "缺注链-起",
+  "paragraphs": [
+    {
+      "seq": 1,
+      "text": "起头[#6-1]"
+    }
+  ],
+  "footnotes": [],
+  "revision": 1,
+  "created_at": "2026-12-05T11:16:08.645847",
+  "updated_at": "2026-12-05T11:16:08.645854"
+}
+{
+  "id": 6,
+  "title": "缺注链-中转",
+  "paragraphs": [],
+  "footnotes": [
+    {
+      "seq": 1,
+      "text": "中转注1，再引一个不存在的[#6-9]"
+    }
+  ],
+  "revision": 1,
+  "created_at": "2026-12-05T11:16:08.685201",
+  "updated_at": "2026-12-05T11:16:08.685208"
+}
+{
+  "id": 3,
+  "title": "待补注刊",
+  "status": "draft",
+  "selections": [
+    {
+      "manuscript_id": 5,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": null,
+  "last_error": {
+    "missing": [
+      {
+        "missing_ref": {
+          "manuscript_id": 6,
+          "footnote_seq": 9
+        },
+        "marker": "[#6-9]",
+        "chain": [
+          {
+            "type": "selection",
+            "selection_index": 1,
+            "manuscript_id": 5,
+            "paragraph_seq": 1
+          },
+          {
+            "type": "footnote",
+            "manuscript_id": 6,
+            "footnote_seq": 1,
+            "issue_footnote_no": 1
+          }
+        ]
+      }
+    ]
+  },
+  "stale": true,
+  "stale_reasons": [
+    "选段涉及的原稿范围已变化"
+  ],
+  "issue_no": null,
+  "issued_snapshot": null,
+  "issued_at": null,
+  "created_at": "2026-12-05T11:16:08.723448",
+  "updated_at": "2026-12-05T11:16:08.724951"
+}
+--- 尝试签发（应 422 被拒）---
+HTTP 422
+{
+  "detail": {
+    "message": "存在缺注，不能签发，请补齐后重试",
+    "missing": [
+      {
+        "missing_ref": {
+          "manuscript_id": 6,
+          "footnote_seq": 9
+        },
+        "marker": "[#6-9]",
+        "chain": [
+          {
+            "type": "selection",
+            "selection_index": 1,
+            "manuscript_id": 5,
+            "paragraph_seq": 1
+          },
+          {
+            "type": "footnote",
+            "manuscript_id": 6,
+            "footnote_seq": 1,
+            "issue_footnote_no": 1
+          }
+        ]
+      }
+    ]
+  }
+}
+--- 退回本单（应成功，已签发稿不受影响）---
+{
+  "id": 3,
+  "title": "待补注刊",
+  "status": "returned",
+  "selections": [
+    {
+      "manuscript_id": 5,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": null,
+  "last_error": {
+    "missing": [
+      {
+        "missing_ref": {
+          "manuscript_id": 6,
+          "footnote_seq": 9
+        },
+        "marker": "[#6-9]",
+        "chain": [
+          {
+            "type": "selection",
+            "selection_index": 1,
+            "manuscript_id": 5,
+            "paragraph_seq": 1
+          },
+          {
+            "type": "footnote",
+            "manuscript_id": 6,
+            "footnote_seq": 1,
+            "issue_footnote_no": 1
+          }
+        ]
+      }
+    ]
+  },
+  "stale": false,
+  "stale_reasons": [],
+  "issue_no": null,
+  "issued_snapshot": null,
+  "issued_at": null,
+  "created_at": "2026-12-05T11:16:08.723448",
+  "updated_at": "2026-12-05T11:16:08.818022"
+}
+--- 新建一单，排稿期间补齐缺注，再 recompile ---
+{
+  "id": 4,
+  "title": "补注后重排刊",
+  "status": "draft",
+  "selections": [
+    {
+      "manuscript_id": 5,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": null,
+  "last_error": {
+    "missing": [
+      {
+        "missing_ref": {
+          "manuscript_id": 6,
+          "footnote_seq": 9
+        },
+        "marker": "[#6-9]",
+        "chain": [
+          {
+            "type": "selection",
+            "selection_index": 1,
+            "manuscript_id": 5,
+            "paragraph_seq": 1
+          },
+          {
+            "type": "footnote",
+            "manuscript_id": 6,
+            "footnote_seq": 1,
+            "issue_footnote_no": 1
+          }
+        ]
+      }
+    ]
+  },
+  "stale": true,
+  "stale_reasons": [
+    "选段涉及的原稿范围已变化"
+  ],
+  "issue_no": null,
+  "issued_snapshot": null,
+  "issued_at": null,
+  "created_at": "2026-12-05T11:16:08.850810",
+  "updated_at": "2026-12-05T11:16:08.852205"
+}
+{
+  "id": 6,
+  "title": "缺注链-中转（已补齐）",
+  "paragraphs": [],
+  "footnotes": [
+    {
+      "seq": 1,
+      "text": "中转注1，再引[#6-9]"
+    },
+    {
+      "seq": 9,
+      "text": "后补的9号注"
+    }
+  ],
+  "revision": 2,
+  "created_at": "2026-12-05T11:16:08.685201",
+  "updated_at": "2026-12-05T11:16:08.891031"
+}
+{
+  "id": 4,
+  "title": "补注后重排刊",
+  "status": "draft",
+  "selections": [
+    {
+      "manuscript_id": 5,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": {
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 5,
+        "paragraph_seq": 1,
+        "text": "起头[1]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1,
+        "text": "中转注1，再引[2]"
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9,
+        "text": "后补的9号注"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9
+      }
+    ],
+    "sources": {
+      "5": {
+        "revision": 1,
+        "title": "缺注链-起"
+      },
+      "6": {
+        "revision": 2,
+        "title": "缺注链-中转（已补齐）"
+      }
+    },
+    "fingerprint": "6a9245e20bee3a97e3423f31db7e75014a15ada79a0a50305f6e13d20d2bafb6"
+  },
+  "last_error": null,
+  "stale": false,
+  "stale_reasons": [],
+  "issue_no": null,
+  "issued_snapshot": null,
+  "issued_at": null,
+  "created_at": "2026-12-05T11:16:08.850810",
+  "updated_at": "2026-12-05T11:16:08.926050"
+}
+--- 签发并凭刊号查询固化快照 ---
+{
+  "id": 4,
+  "title": "补注后重排刊",
+  "status": "issued",
+  "selections": [
+    {
+      "manuscript_id": 5,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": {
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 5,
+        "paragraph_seq": 1,
+        "text": "起头[1]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1,
+        "text": "中转注1，再引[2]"
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9,
+        "text": "后补的9号注"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9
+      }
+    ],
+    "sources": {
+      "5": {
+        "revision": 1,
+        "title": "缺注链-起"
+      },
+      "6": {
+        "revision": 2,
+        "title": "缺注链-中转（已补齐）"
+      }
+    },
+    "fingerprint": "6a9245e20bee3a97e3423f31db7e75014a15ada79a0a50305f6e13d20d2bafb6"
+  },
+  "last_error": null,
+  "stale": false,
+  "stale_reasons": [],
+  "issue_no": "KH-2026-DEMO",
+  "issued_snapshot": {
+    "issue_no": "KH-2026-DEMO",
+    "title": "补注后重排刊",
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 5,
+        "paragraph_seq": 1,
+        "text": "起头[1]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1,
+        "text": "中转注1，再引[2]"
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9,
+        "text": "后补的9号注"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9
+      }
+    ],
+    "sources": {
+      "5": {
+        "revision": 1,
+        "title": "缺注链-起"
+      },
+      "6": {
+        "revision": 2,
+        "title": "缺注链-中转（已补齐）"
+      }
+    },
+    "issued_at": "2026-12-05T11:16:08.966880+00:00"
+  },
+  "issued_at": "2026-12-05T11:16:08.966880",
+  "created_at": "2026-12-05T11:16:08.850810",
+  "updated_at": "2026-12-05T11:16:08.967674"
+}
+{
+  "issue_no": "KH-2026-DEMO",
+  "title": "补注后重排刊",
+  "issued_at": "2026-12-05T11:16:08.966880",
+  "snapshot": {
+    "issue_no": "KH-2026-DEMO",
+    "title": "补注后重排刊",
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 5,
+        "paragraph_seq": 1,
+        "text": "起头[1]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1,
+        "text": "中转注1，再引[2]"
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9,
+        "text": "后补的9号注"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9
+      }
+    ],
+    "sources": {
+      "5": {
+        "revision": 1,
+        "title": "缺注链-起"
+      },
+      "6": {
+        "revision": 2,
+        "title": "缺注链-中转（已补齐）"
+      }
+    },
+    "issued_at": "2026-12-05T11:16:08.966880+00:00"
+  }
+}
+--- 签发后再改原稿，快照不变 ---
+{
+  "issue_no": "KH-2026-DEMO",
+  "title": "补注后重排刊",
+  "issued_at": "2026-12-05T11:16:08.966880",
+  "snapshot": {
+    "issue_no": "KH-2026-DEMO",
+    "title": "补注后重排刊",
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 5,
+        "paragraph_seq": 1,
+        "text": "起头[1]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1,
+        "text": "中转注1，再引[2]"
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9,
+        "text": "后补的9号注"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 6,
+        "footnote_seq": 1
+      },
+      {
+        "issue_footnote_no": 2,
+        "manuscript_id": 6,
+        "footnote_seq": 9
+      }
+    ],
+    "sources": {
+      "5": {
+        "revision": 1,
+        "title": "缺注链-起"
+      },
+      "6": {
+        "revision": 2,
+        "title": "缺注链-中转（已补齐）"
+      }
+    },
+    "issued_at": "2026-12-05T11:16:08.966880+00:00"
+  }
+}
+================ 场景 D：stale 标记（原稿照改后提示重排）================
+{
+  "id": 7,
+  "title": "stale稿",
+  "paragraphs": [
+    {
+      "seq": 1,
+      "text": "原文[1]"
+    }
+  ],
+  "footnotes": [
+    {
+      "seq": 1,
+      "text": "原注"
+    }
+  ],
+  "revision": 1,
+  "created_at": "2026-12-05T11:16:09.091460",
+  "updated_at": "2026-12-05T11:16:09.091466"
+}
+{
+  "id": 5,
+  "title": "stale刊",
+  "status": "draft",
+  "selections": [
+    {
+      "manuscript_id": 7,
+      "paragraph_seq": 1
+    }
+  ],
+  "preview": {
+    "body": [
+      {
+        "order": 1,
+        "manuscript_id": 7,
+        "paragraph_seq": 1,
+        "text": "原文[1]"
+      }
+    ],
+    "footnotes": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 7,
+        "footnote_seq": 1,
+        "text": "原注"
+      }
+    ],
+    "footnote_mapping": [
+      {
+        "issue_footnote_no": 1,
+        "manuscript_id": 7,
+        "footnote_seq": 1
+      }
+    ],
+    "sources": {
+      "7": {
+        "revision": 1,
+        "title": "stale稿"
+      }
+    },
+    "fingerprint": "0a99578d238ad5b872abf178bb150c21c10a857e2f5a6c8ed7317f77c2bb84e4"
+  },
+  "last_error": null,
+  "stale": true,
+  "stale_reasons": [
+    "原稿 7 已修改（revision 1→2），需按最新原稿重排"
+  ],
+  "issue_no": null,
+  "issued_snapshot": null,
+  "issued_at": null,
+  "created_at": "2026-12-05T11:16:09.130407",
+  "updated_at": "2026-12-05T11:16:09.131924"
+}
